@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🛒 Sepetiniz</h1>
+        <a href="index.html" style="color: #5a5350; text-decoration: none; background: linear-gradient(135deg, #e8d5bf 0%, #f5dab5 100%); padding: 0.5rem 1rem; border-radius: 25px; font-weight: bold;">Ana Sayfa</a>
+    </header>
+    <main>
+        <div id="cart-items" class="cart-container"></div>
+        <div id="cart-total-container" class="cart-total">
+            <strong>Genel Toplam:</strong> <span id="cart-total-price">0 TL</span>
+        </div>
+        <div class="cart-actions">
+            <button onclick="clearCart()" class="clear-btn">Sepeti Boşalt</button>
+            <button onclick="alert('Alışveriş tamamlandı! Bizi tercih ettiğiniz için teşekkürler.')" class="checkout-btn">Alışverişi Tamamla</button>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2026 Yöresel Peynirler. Tüm hakları saklıdır.</p>
+    </footer>
+    <script src="cart.js"></script>
+    <script>
+        function displayCart() {
+            const cart = getCart();
+            const cartDiv = document.getElementById('cart-items');
+            cartDiv.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartDiv.innerHTML = '<p style="text-align: center; font-size: 1.2rem; color: #7a6f6a;">Sepetiniz şu an boş.</p>';
+                document.getElementById('cart-total-container').style.display = 'none';
+                return;
+            }
+            
+            let totalPrice = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <div class="cart-item-info">
+                        <h3>${item.name}</h3>
+                        <p>Birim Fiyat: ${item.price.toLocaleString('tr-TR')} TL</p>
+                        <p>Toplam: <strong>${itemTotal.toLocaleString('tr-TR')} TL</strong></p>
+                    </div>
+                    <div class="cart-controls">
+                        <button onclick="decreaseQuantity(${item.id})" class="qty-btn">-</button>
+                        <span class="qty">${item.quantity}</span>
+                        <button onclick="addToCart(${item.id}, '${item.name}', ${item.price})" class="qty-btn">+</button>
+                        <button onclick="removeFromCart(${item.id})" class="remove-btn">Kaldır</button>
+                    </div>
+                `;
+                cartDiv.appendChild(itemDiv);
+            });
+            
+            const totalContainer = document.getElementById('cart-total-container');
+            if (totalContainer) {
+                totalContainer.style.display = 'block';
+                document.getElementById('cart-total-price').innerText = totalPrice.toLocaleString('tr-TR') + ' TL';
+            }
+        }
+        displayCart();
+    </script>
+    <div id="toast" class="toast">Ürün sepete eklendi!</div>
+</body>
+</html>
